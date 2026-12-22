@@ -1,4 +1,8 @@
-# Pin
+# Pin · Mac 输入法锁定工具
+
+切换应用后，Mac 输入法总是自动切回英文？Pin 可以固定你常用的输入法。点一下菜单栏里的锁，选择微信输入法、系统拼音或英文键盘。每当 macOS 改变输入源，Pin 就会尝试自动切回你的选择。
+
+**Pin — macOS Input Source Lock** is a lightweight menu bar app for Apple silicon. Choose a keyboard layout or input method once. Pin restores it when macOS switches input sources as you move between apps or documents.
 
 Pin 是一款原生菜单栏输入法锁定工具，仅支持搭载 Apple 芯片并运行 macOS 13 或更高版本的 Mac，无第三方依赖。
 
@@ -15,6 +19,16 @@ Pin 是一款原生菜单栏输入法锁定工具，仅支持搭载 Apple 芯片
 1. 点菜单栏的锁，选择输入法即可锁定。勾号标记锁定目标。选「不锁定」恢复自由切换。
 2. 在「设置」中可开启「登录时启动」或关闭「在菜单栏显示」。隐藏后，从应用程序文件夹或聚焦搜索重新打开 Pin，菜单会出现在鼠标旁。
 3. 选择「退出 Pin」停止后台运行。下次启动会沿用之前的选择。
+
+## 常见问题
+
+### Mac 如何锁定微信输入法或固定英文键盘？
+
+在 Pin 菜单里勾选「微信输入法」即可。想在写代码时固定英文输入，可以选择「美国」或「ABC」键盘。菜单只列出系统中已启用的输入源。
+
+### 能禁止 Mac 自动切换输入法吗？
+
+Pin 在检测到切换后恢复选定的输入源，因此可能会短暂看到输入法变化。锁定期间，手动按快捷键切换也会触发恢复。需要临时换输入法时，先选择「不锁定」。
 
 ## 工作方式
 
