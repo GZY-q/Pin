@@ -15,10 +15,11 @@ plutil -lint Resources/Info.plist
 cp Resources/Info.plist "$bundle/Contents/"
 swift Tools/MakeIcon.swift "$stage"
 iconutil --convert icns --output "$bundle/Contents/Resources/Pin.icns" "$stage/Pin.iconset"
-cp "$stage/Mark.png" "$bundle/Contents/Resources/"
 xcrun swiftc -parse-as-library -Osize -whole-module-optimization -module-name Pin \
-    -target "$(uname -m)-apple-macos13.0" -Xlinker -no_adhoc_codesign \
+    -target arm64-apple-macos13.0 -Xlinker -no_adhoc_codesign -Xlinker -dead_strip \
     Sources/Pin/*.swift -o "$bundle/Contents/MacOS/Pin"
+xcrun strip -x "$bundle/Contents/MacOS/Pin"
+test "$(lipo -archs "$bundle/Contents/MacOS/Pin")" = arm64
 codesign --sign "${SIGN_IDENTITY:--}" --options runtime --timestamp=none "$bundle"
 codesign --verify --strict --verbose=2 "$bundle"
 mkdir "$app"

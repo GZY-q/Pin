@@ -36,7 +36,7 @@ final class PinTests: XCTestCase {
         XCTAssertFalse(lock.enabled)
         keyboard.selected = keyboard.second.id
         lock.reconcile()
-        lock.setEnabled(true)
+        lock.choose(keyboard.second)
         XCTAssertEqual(lock.target, keyboard.second.id)
         XCTAssertEqual(lock.state, .locked)
         XCTAssertEqual(keyboard.requests, [])
@@ -52,7 +52,7 @@ final class PinTests: XCTestCase {
         for _ in 0..<50 { lock.reconcile() }
         XCTAssertEqual(keyboard.requests, ["one"])
         XCTAssertEqual(lock.state, .locked)
-        lock.setEnabled(false)
+        lock.unlock()
         keyboard.selected = keyboard.second.id
         lock.reconcile()
         XCTAssertEqual(keyboard.requests, ["one"])
@@ -74,12 +74,12 @@ final class PinTests: XCTestCase {
         XCTAssertEqual(next.state, .locked)
         XCTAssertEqual(keyboard.selected, "two")
         XCTAssertFalse(next.showIcon)
-        next.setEnabled(false)
+        next.unlock()
         let last = InputLock(keyboard: keyboard, defaults: prefs)
         last.refresh()
         XCTAssertFalse(last.enabled)
-        last.setEnabled(true)
-        XCTAssertEqual(last.target, "two")
+        last.choose(keyboard.first)
+        XCTAssertEqual(last.target, "one")
     }
 
     @MainActor func testRemovedAndReenabled() async {
@@ -106,7 +106,7 @@ final class PinTests: XCTestCase {
         keyboard.reject = true
         lock.choose(keyboard.second)
         XCTAssertEqual(lock.state, .restoring)
-        lock.setEnabled(false)
+        lock.unlock()
         keyboard.reject = false
         try await Task.sleep(for: .milliseconds(300))
         XCTAssertEqual(keyboard.requests, ["two"])

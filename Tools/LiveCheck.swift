@@ -50,7 +50,7 @@ struct LiveCheck {
         }
         try await Task.sleep(for: .milliseconds(300))
         lock.stateChanged = nil
-        lock.setEnabled(false)
+        lock.unlock()
         let passed = recovered && system.currentID() == original.id
         if system.currentID() != original.id {
             print("Fallback: restoring original")

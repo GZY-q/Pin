@@ -1,27 +1,13 @@
-import Carbon
-import SwiftUI
-
-private final class SettingsPanel: NSPanel {
-    override var canBecomeKey: Bool { true }
-    override func cancelOperation(_ sender: Any?) { orderOut(nil) }
-
-    override func orderOut(_ sender: Any?) {
-        super.orderOut(sender)
-        // Drop the SwiftUI hierarchy and its observers while running in the background.
-        DispatchQueue.main.async { [weak self] in
-            guard let self, !self.isVisible else { return }
-            self.contentView = nil
-        }
-    }
-}
+import AppKit
+import Carbon.HIToolbox
+import ServiceManagement
 
 @main
 @MainActor
-final class PinApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class PinApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let model = InputLock(keyboard: SystemKeyboard())
+    private let menu = NSMenu()
     private var item: NSStatusItem?
-    private var panel: SettingsPanel?
-    private var lastSymbol: String?
 
     static func main() {
         let app = NSApplication.shared
@@ -35,115 +21,112 @@ final class PinApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let event = NSAppleEventManager.shared().currentAppleEvent
         let fromLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
             || event?.paramDescriptor(forKeyword: keyAELaunchedAsLogInItem) != nil
+        menu.delegate = self
         model.stateChanged = { [weak self] in self?.syncIcon() }
         model.start()
-        if !fromLogin {
-            // The menu extra receives its actual position after launch.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
-                guard let self, self.panel == nil else { return }
-                self.showPanel()
-            }
+        if !fromLogin && (!model.showIcon || !model.enabled) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.openMenu() }
         }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        showPanel()
+        DispatchQueue.main.async { self.openMenu() }
         return false
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+    private func openMenu() {
+        if let button = item?.button {
+            button.performClick(nil)
+        } else {
+            // A manual launch remains a way back when the status item is hidden.
+            menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        }
+    }
 
     private func syncIcon() {
         guard model.showIcon else {
             if let item { NSStatusBar.system.removeStatusItem(item) }
             item = nil
-            lastSymbol = nil
             return
         }
         if item == nil {
             item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-            item?.button?.target = self
-            item?.button?.action = #selector(togglePanel)
+            item?.menu = menu
         }
         guard let button = item?.button else { return }
         let symbol: String
-        let description: String
+        let label: String
         switch model.state {
         case .off:
             symbol = "lock.open"
-            description = "自由切换"
+            label = "不锁定"
         case .locked, .restoring:
             symbol = "lock.fill"
-            description = "锁定「\(model.targetName)」"
+            label = "锁定「\(model.targetName)」"
         case .missing, .restricted:
-            symbol = "exclamationmark.lock"
-            description = "无法锁定「\(model.targetName)」"
+            symbol = "exclamationmark.triangle"
+            label = "无法锁定「\(model.targetName)」"
         }
-        if lastSymbol != symbol {
-            let icon = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-                ?? NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
-            icon?.isTemplate = true
-            button.image = icon
-            lastSymbol = symbol
-        }
-        if button.toolTip != "Pin · \(description)" {
-            button.toolTip = "Pin · \(description)"
-            button.setAccessibilityLabel("Pin，\(description)")
-        }
+        guard button.toolTip != "Pin · \(label)" else { return }
+        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
+        button.toolTip = "Pin · \(label)"
+        button.setAccessibilityLabel("Pin，\(label)")
     }
 
-    @objc private func togglePanel() {
-        if let panel, panel.isVisible {
-            panel.orderOut(nil)
-        } else {
-            showPanel()
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        for source in model.sources {
+            let row = menu.addItem(withTitle: source.name, action: #selector(selectSource), keyEquivalent: "")
+            row.target = self
+            row.representedObject = source.id
+            row.state = model.target == source.id ? .on : .off
         }
+        if model.state == .missing || model.state == .restricted || model.sources.isEmpty {
+            let title = model.enabled ? "重试锁定「\(model.targetName)」" : "刷新输入法"
+            menu.addItem(withTitle: title, action: #selector(retry), keyEquivalent: "").target = self
+        }
+        let off = menu.addItem(withTitle: "不锁定", action: #selector(unlock), keyEquivalent: "")
+        off.target = self
+        off.state = model.enabled ? .off : .on
+        menu.addItem(.separator())
+        let options = NSMenu(title: "设置")
+        let icon = options.addItem(withTitle: "在菜单栏显示", action: #selector(toggleIcon), keyEquivalent: "")
+        icon.target = self
+        icon.state = model.showIcon ? .on : .off
+        let status = SMAppService.mainApp.status
+        let login = options.addItem(withTitle: "登录时启动", action: #selector(toggleLogin), keyEquivalent: "")
+        login.target = self
+        login.state = status == .enabled ? .on : .off
+        if status == .requiresApproval {
+            login.title = "登录时启动（需允许）…"
+        }
+        menu.addItem(withTitle: options.title, action: nil, keyEquivalent: "").submenu = options
+        menu.addItem(withTitle: "退出 Pin", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
     }
 
-    func windowDidResignKey(_ notification: Notification) {
-        (notification.object as? NSPanel)?.orderOut(nil)
+    @objc private func selectSource(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String,
+              let source = model.sources.first(where: { $0.id == id }) else { return }
+        model.choose(source)
     }
 
-    private func showPanel() {
-        model.refresh()
-        let window = panel ?? SettingsPanel(contentRect: .zero,
-            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        window.isOpaque = false
-        window.backgroundColor = .clear
-        window.hasShadow = true
-        window.hidesOnDeactivate = false
-        window.isFloatingPanel = true
-        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.title = "Pin"
-        let controls = ControlView(model: model, login: LoginItem(),
-            close: { [weak window] in window?.orderOut(nil) }, quit: { NSApp.terminate(nil) })
-        let view = NSHostingView(rootView: controls.background {
-            GeometryReader { [weak window] proxy in
-                Color.clear.onChange(of: proxy.size) { [weak window] size in
-                    guard let window, window.isVisible else { return }
-                    let frame = window.frame
-                    window.setFrame(NSRect(x: frame.minX, y: frame.maxY - size.height,
-                                           width: size.width, height: size.height), display: true)
-                    window.invalidateShadow()
-                }
+    @objc private func retry() { model.retry() }
+    @objc private func unlock() { model.unlock() }
+    @objc private func toggleIcon() { model.showIcon.toggle() }
+
+    @objc private func toggleLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled {
+                try service.unregister()
+            } else {
+                if service.status != .requiresApproval { try service.register() }
+                if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
             }
-        })
-        let size = view.fittingSize
-        window.contentView = view
-        window.setContentSize(size)
-        if let button = item?.button, let bar = button.window, let screen = bar.screen,
-           bar.frame.intersects(screen.frame), bar.frame.maxY >= screen.frame.maxY - 48 {
-            let anchor = bar.convertToScreen(button.convert(button.bounds, to: nil))
-            let bounds = screen.visibleFrame.insetBy(dx: 8, dy: 6)
-            let x = min(max(bounds.minX, anchor.midX - size.width / 2), bounds.maxX - size.width)
-            let y = min(bounds.maxY, max(bounds.minY + size.height, anchor.minY - 6))
-            window.setFrameTopLeftPoint(NSPoint(x: x, y: y))
-        } else {
-            window.center()
+        } catch {
+            let alert = NSAlert(error: error)
+            alert.messageText = "无法更新登录项"
+            alert.runModal()
         }
-        panel = window
-        window.makeKeyAndOrderFront(nil)
     }
 }

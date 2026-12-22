@@ -24,16 +24,16 @@ struct RestoreBudget {
 }
 
 @MainActor
-final class InputLock: NSObject, ObservableObject {
+final class InputLock: NSObject {
     enum State: Equatable {
         case off, locked, restoring, missing, restricted
     }
 
-    @Published private(set) var sources: [InputSource] = []
-    @Published private(set) var current: String?
-    @Published private(set) var target: String?
-    @Published private(set) var state: State = .off
-    @Published var showIcon: Bool {
+    private(set) var sources: [InputSource] = []
+    private(set) var current: String?
+    private(set) var target: String?
+    private(set) var state: State = .off
+    var showIcon: Bool {
         didSet {
             defaults.set(!showIcon, forKey: "hideIcon")
             stateChanged?()
@@ -92,7 +92,9 @@ final class InputLock: NSObject, ObservableObject {
         if enabled { schedule(after: 0.45, reload: true) }
     }
 
-    @objc private func inputChanged() { reconcile() }
+    @objc private func inputChanged() {
+        if enabled { reconcile() }
+    }
     @objc private func sourcesChanged() { refresh() }
 
     @objc private func contextChanged() {
@@ -107,18 +109,10 @@ final class InputLock: NSObject, ObservableObject {
         reconcile()
     }
 
-    func setEnabled(_ value: Bool) {
-        if value {
-            let last = defaults.string(forKey: "lastID")
-            if let source = sources.first(where: { $0.id == last })
-                ?? sources.first(where: { $0.id == current }) ?? sources.first {
-                choose(source)
-            }
-        } else {
-            defaults.set(false, forKey: "enabled")
-            target = nil
-            reconcile()
-        }
+    func unlock() {
+        defaults.set(false, forKey: "enabled")
+        target = nil
+        reconcile()
     }
 
     func choose(_ source: InputSource) {
@@ -153,11 +147,10 @@ final class InputLock: NSObject, ObservableObject {
         pending?.cancel()
         pending = nil
         guard !suspended else { return }
-        let selected = keyboard.currentID()
-        if current != selected { current = selected }
         guard let target else { return update(.off) }
         guard sources.contains(where: { $0.id == target }) else { return update(.missing) }
-        guard let selected else {
+        current = keyboard.currentID()
+        guard let selected = current else {
             unknownCount += 1
             if unknownCount > 3 { return update(.restricted) }
             update(.restoring)

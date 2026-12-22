@@ -45,4 +45,3 @@ for side in [16, 32, 128, 256, 512] {
         try drawMark(size: side * factor, inset: 0.10).write(to: url, options: .withoutOverwriting)
     }
 }
-try drawMark(size: 128, inset: 0).write(to: folder.appendingPathComponent("Mark.png"), options: .withoutOverwriting)
