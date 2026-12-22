@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pin · Mac 输入法锁定工具 | 切换应用时自动恢复输入法</title>
+<meta name="description" content="Pin 是轻量的 macOS 菜单栏工具。锁定微信输入法、系统拼音或英文键盘，在切换应用和文稿时自动切回。支持 Apple 芯片 Mac、登录自启和隐藏图标。">
+<link rel="canonical" href="https://gzy-q.github.io/Pin/">
+<link rel="icon" href="pin.png">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<meta property="og:title" content="Pin · Mac 输入法锁定工具">
+<meta property="og:description" content="切换应用，保留你习惯的输入法。">
+<meta property="og:url" content="https://gzy-q.github.io/Pin/">
+<meta property="og:image" content="https://gzy-q.github.io/Pin/pin.png">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pin","alternateName":"Pin – macOS Input Source Lock","description":"在 Mac 上锁定输入法，切换应用后自动恢复所选输入源。","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 13+","processorRequirements":"Apple silicon","softwareVersion":"1.1.0","url":"https://gzy-q.github.io/Pin/","image":"https://gzy-q.github.io/Pin/pin.png","screenshot":"https://gzy-q.github.io/Pin/menu.png","downloadUrl":"https://github.com/GZY-q/Pin/releases/download/v1.1.0/Pin-1.1.0-arm64.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 6%;max-width:1220px;color:#141414;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}a{color:inherit;text-underline-offset:4px}header,footer,nav,.brand{display:flex;align-items:center;gap:24px}header,footer{justify-content:space-between;padding:24px 0;font-size:14px}header a{text-decoration:none}.brand{gap:10px;font:bold 26px system-ui;letter-spacing:-1px}nav a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:1.15fr 1fr;gap:5%;align-items:center;padding:6vh 0 9vh}h1{font-size:clamp(38px,4.5vw,66px);line-height:1.2;letter-spacing:-.045em;margin:0}p{color:#555;max-width:26em;margin:22px 0 30px}.download{display:inline-flex;align-items:center;gap:12px;background:black;color:white;padding:13px 24px;border-radius:40px;text-decoration:none;font-weight:600}.download:hover{background:#333}small{display:block;color:#666;margin-top:12px}
+figure{margin:0;border-radius:28px;overflow:hidden;background:repeating-radial-gradient(ellipse at 100% 110%,#ececec 0,#fafafa 24%,#ddd 24.3%,#eee 25%);box-shadow:inset 0 0 0 1px #0001;min-height:370px;display:grid;place-items:center;position:relative}figure img{width:min(100%,410px);filter:drop-shadow(0 14px 18px #0002)}figcaption{position:absolute;bottom:17px;font-size:12px;letter-spacing:1px;color:#555}
+section{border-top:1px solid #ddd;padding:38px 0;display:grid;grid-template-columns:1fr 2fr;gap:20px}h2{margin:0;font-size:24px}section p{margin:0 0 12px;max-width:none}details{padding:12px 0;border-bottom:1px solid #eee}summary{cursor:pointer;font-weight:600}details p{padding-top:12px}footer{color:#666;border-top:1px solid #ddd}
+@media(max-width:760px){main,section{grid-template-columns:1fr;gap:28px;padding:32px 0}nav{gap:14px}header{font-size:13px}figure{min-height:280px}figure img{width:290px}h1{font-size:clamp(32px,9vw,52px)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="pin.png" width="38" height="38" alt="">Pin</div>
+<nav><a href="#install">安装</a><a href="#faq">常见问题</a><a href="https://github.com/GZY-q/Pin">GitHub ↗</a></nav></header>
+<main>
+<div><h1>切换应用，<br>输入法保持不变。</h1>
+<p>在 Mac 菜单栏里选定你常用的输入法。每当系统自动切换，Pin 就会帮你切回来。</p>
+<a class="download" href="https://github.com/GZY-q/Pin/releases/download/v1.1.0/Pin-1.1.0-arm64.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>下载 Pin 1.1.0</a>
+<small>Apple 芯片 · macOS 13 及以上 · ZIP 86 KB</small></div>
+<figure><img src="menu.png" alt="Pin 的 macOS 菜单中已锁定微信输入法"><figcaption>实机截图 · 微信输入法已锁定</figcaption></figure>
+</main>
+<section id="install"><h2>安装与使用</h2><div>
+<p>解压下载的 ZIP，将 Pin.app 拖到「应用程序」并打开。点击菜单栏的锁，选择微信输入法、系统拼音或英文键盘。要恢复自由切换，选「不锁定」。</p>
+<p>当前版本使用本机临时签名，未经 Apple 公证。如果系统阻止打开，可以按<a href="https://github.com/GZY-q/Pin#开发">构建说明</a>从源码编译。</p></div></section>
+<section id="faq"><h2>常见问题</h2><div>
+<details><summary>能固定英文键盘，避免写代码时切回中文吗？</summary><p>可以。在 Pin 中勾选「美国」或「ABC」。Pin 检测到输入源变化后会自动恢复，期间可能短暂显示其他输入法。密码框等场景可能会限制切换。</p></details>
+<details><summary>能锁定微信输入法内部的中英文模式吗？</summary><p>Pin 锁定的是 macOS 输入源。如果同一输入法的中英文模式共用一个输入源，Pin 无法区分。</p></details>
+<details><summary>隐藏图标后，怎么找回 Pin？</summary><p>按 ⌘ 空格，用聚焦搜索打开 Pin，菜单会出现在鼠标旁。在「设置」中可以重新显示图标或开启登录自启。</p></details>
+<details><summary>Pin 会读取打字内容吗？</summary><p>不会。Pin 监听系统输入源变化，不记录按键，不需要辅助功能或输入监控权限，空闲时无需定时轮询。</p></details>
+</div></section>
+<footer><span>Pin · macOS</span><a href="https://github.com/GZY-q/Pin/releases">所有版本 ↗</a></footer>
+</body></html>
