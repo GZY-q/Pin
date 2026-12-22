@@ -1,5 +1,7 @@
 # Pin · Mac 输入法锁定工具
 
+[产品官网](https://gzy-q.github.io/Pin/) · [下载安装包](https://github.com/GZY-q/Pin/releases/latest) · [常见问题](https://gzy-q.github.io/Pin/#faq)
+
 切换应用后，Mac 输入法总是自动切回英文？Pin 可以固定你常用的输入法。点一下菜单栏里的锁，选择微信输入法、系统拼音或英文键盘。每当 macOS 改变输入源，Pin 就会尝试自动切回你的选择。
 
 **Pin — macOS Input Source Lock** is a lightweight menu bar app for Apple silicon. Choose a keyboard layout or input method once. Pin restores it when macOS switches input sources as you move between apps or documents.
